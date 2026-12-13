@@ -48,8 +48,8 @@ select{color-scheme:dark}
 #choices [aria-selected=true] svg:last-child{visibility:visible}
 #choices [role=option]:hover,#choices [role=option]:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #51e6b56b;background-color:#1e3736}
 @media(max-width:850px){.categoryBox{font-size:12px}.categoryButton{font-size:14px;padding:6px 8px;overflow-wrap:anywhere}}
-</style>
-<header><section><svg style="width:33px;height:32px" viewBox="0 0 34 32" fill="#51e6b5"><path d="M0 29 14 3h7L7 29zm11 0 12-22 4 7-8 15zm12 0 6-11 5 11z"/></svg><strong>AI<em>200</em></strong><span class=brand>Commercial Terminal</span><small class="push flex"><i class=dot></i>Local storage</small><button onclick="csvMenu()"><i data-lucide=arrow-left-right></i>CSV</button></section><nav></nav></header>
+dialog a,#cloud{color:var(--m)}@media(max-width:400px){section{gap:5px}section strong{font-size:19px}section button{padding:9px 8px;gap:5px}} </style>
+<header><section><svg style="width:33px;height:32px" viewBox="0 0 34 32" fill="#51e6b5"><path d="M0 29 14 3h7L7 29zm11 0 12-22 4 7-8 15zm12 0 6-11 5 11z"/></svg><strong>AI<em>200</em></strong><span class=brand>Commercial Terminal</span><button class=push id=cloud onclick="cloudMenu()"></button><button onclick="csvMenu()"><i data-lucide=arrow-left-right></i>CSV</button></section><nav></nav></header>
 <main></main><dialog></dialog>
 <script>/**
  * @license lucide v1.91.0 - ISC
@@ -91,6 +91,7 @@ let c=calc(r)
 return '<button class="item row" onclick="edit('+data.indexOf(r)+')"><div>'+esc(r.title)+'<small>'+r.category+' · '+r.label+(r.type==5?'':' · '+r.status)+'</small></div><div>'+(r.type==5?icon('chevron-right'):money(c.net)+'<small>'+(rank?'Score '+c.score.toFixed(1):money(Math.round(c.hour))+'/h')+'</small>')+'</div></button>'}
 function empty(i,title,sub){return '<div class=empty><div class=tile>'+icon(i)+'</div><div>'+title+'</div><p>'+sub+'</p></div>'}
 function render(){
+$('#cloud').title=vault?'Cloud active':'Local mode · Connect cloud storage';$('#cloud').innerHTML=icon(vault?'cloud-check':'cloud')+(vault?'Cloud active':'Local · Cloud')
 document.onpointerdown=null
 modal.innerHTML=''
 $('nav').innerHTML=pages.map((s,i)=>'<button class="'+(page==i?'active':'')+'" onclick="go('+i+')">'+icon(symbols[i])+s+'</button>').join('')
@@ -116,7 +117,93 @@ k.beginPath();for(let x=0;x<760;x+=10){k.moveTo(...pt(x,z));k.lineTo(...pt(x+3,z
 k.fillStyle='#66ffcc';k.fillRect(489,16,1.8,39);k.beginPath();k.moveTo(490,16);k.lineTo(517,24);k.lineTo(490,32);k.fill();k.shadowColor='#57ffbc';k.shadowBlur=15;k.beginPath();k.arc(490,54,3,0,7);k.fill()}
 const blank={title:'',type:1,category:cats[1][0],label:'Manual',status:'Planned',amount:0,cost:0,capital:0,fee:0,shipping:0,hours:1,days:0,risk:'Medium',notes:''}
 function show(title,body){modal.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">'+icon('x')+'</button></div>'+body;icons();modal.showModal()}
-function commit(next){try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Storage unavailable or full. Export a backup.');return}data=next;modal.close();render()}
+let vault=null,busy=false
+const utf=new TextEncoder(),decode=b=>new TextDecoder().decode(b),random=n=>crypto.getRandomValues(new Uint8Array(n))
+function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+async function derive(pass,salt){
+ const base=await crypto.subtle.importKey('raw',utf.encode(pass),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function github(v,path='',body){
+ let response
+ try{response=await fetch('https://api.github.com/repos/'+v.repo+path,{method:body?'PUT':'GET',headers:{Authorization:'Bearer '+v.token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(25000)})}
+ catch{throw Error('Connection interrupted. Reopen the vault to check the latest version before retrying.')}
+ if(response.status===404&&path&&!body)return null
+ if(!response.ok)throw Error([409,422].includes(response.status)?'Version conflict. Refresh the vault before editing again.':'GitHub '+response.status+'. Check the private repository, token expiry and Contents permissions.')
+ return response.json()
+}
+async function checkRepo(v){
+ let meta=await github(v)
+ if(meta.private!==true||meta.full_name.toLowerCase()!==v.repo.toLowerCase())throw Error('Only your private ai200-vault repository can be used.')
+}
+const filePath='/contents/ai200.enc'
+async function upload(v,rows){
+ await checkRepo(v)
+ let iv=random(12),cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},v.secret,utf.encode(JSON.stringify(rows))))
+ let content=b64(utf.encode(JSON.stringify({version:1,salt:b64(v.salt),iv:b64(iv),data:b64(cipher)})))
+ if(content.length>1300000)throw Error('Vault size limit reached. Shorten research notes and try again.')
+ let result=await github(v,filePath,{message:'Update encrypted AI200 vault',content,sha:v.sha})
+ v.sha=result.content.sha
+}
+async function unlock(v,pass){
+ await checkRepo(v)
+ const file=await github(v,filePath)
+ if(!file){
+  if($('#repeatLabel').hidden){$('#repeatLabel').hidden=false;$('#repeatLabel').scrollIntoView();return}
+  if($('#repeat').value!==pass)throw Error('Passphrases do not match.')
+  if(!confirm('Create a new encrypted vault with '+data.length+' local records? The original local copy will stay on this device.'))return
+  v.salt=random(16);v.secret=await derive(pass,v.salt)
+  await upload(v,data)
+ }else{
+  let rows
+  try{
+   const box=JSON.parse(decode(bytes(file.content)))
+   if(box.version!==1)throw Error()
+   v.salt=bytes(box.salt);v.secret=await derive(pass,v.salt)
+   rows=JSON.parse(decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},v.secret,bytes(box.data))))
+   if(!Array.isArray(rows)||!rows.every(r=>valid(r)&&typeof r.title==='string'&&typeof r.notes==='string'&&[1,2,3,5].includes(r.type)))throw Error()
+  }catch{throw Error('Cannot unlock. Check the passphrase and encrypted file. No records were replaced.')}
+  v.sha=file.sha
+  data=rows
+ }
+ vault=v;page=0;modal.close();render()
+}
+async function runCloud(fn){
+ if(busy)return
+ busy=true
+ const blocker=document.createElement('dialog')
+ blocker.textContent='Syncing encrypted records…';blocker.oncancel=e=>e.preventDefault()
+ document.body.append(blocker);blocker.showModal()
+ try{await fn()}catch(e){alert(e.message+' No changes applied in this browser.')}finally{blocker.remove();busy=false}
+}
+function cloudMenu(){
+ if(vault){
+ show('Cloud vault','<p>Connected to '+esc(vault.repo)+' · '+data.length+' records. Saves go directly to GitHub. Refresh before editing after using another device. Locking returns to your separate local records.</p><div class=row><button onclick="lockVault()">Lock vault</button><button class=primary id=refresh>Refresh vault</button></div>')
+ $('#refresh').onclick=()=>runCloud(async()=>{
+  await checkRepo(vault)
+  let file=await github(vault,filePath)
+  if(!file)throw Error('Cloud file missing. Check GitHub before saving.')
+  if(file.sha!==vault.sha){
+   let box=JSON.parse(decode(bytes(file.content)))
+   let rows=JSON.parse(decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},vault.secret,bytes(box.data))))
+   if(!Array.isArray(rows)||!rows.every(r=>valid(r)&&typeof r.title==='string'&&typeof r.notes==='string'&&[1,2,3,5].includes(r.type)))throw Error('Invalid records.')
+   data=rows;vault.sha=file.sha
+  }
+  modal.close();page=0;render()
+ });return
+ }
+ show('Private cloud sync','<p>Use a dedicated private GitHub repository. The first connection copies your local records into an encrypted file. Later connections open that file without merging local records.</p><details><summary>First time? Set up free storage</summary><p>1. <a target="_blank" rel="noopener noreferrer" href="https://github.com/new?name=ai200-vault&visibility=private">Create ai200-vault</a> as Private with a README.</p><p>2. <a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=AI200-sync&contents=write">Create a fine-grained token</a>. Choose Only select repositories → ai200-vault. Give Contents read and write access only. Never use a broad token.</p><p>3. Save the token and a unique passphrase in your password manager. The passphrase cannot be recovered. GitHub retains encrypted version history.</p></details><form id=connect autocomplete=off><label class=wide>GitHub username<input required pattern="[a-zA-Z0-9][a-zA-Z0-9\\-]{0,38}" name=owner value="fundzino1"></label><label class=wide>Fine-grained token<input type=password name=token required pattern="github_pat_.+" autocomplete=off></label><label class=wide>Vault passphrase · 16+ characters<input name=pass type=password required minlength=16 autocomplete=off></label><label hidden id=repeatLabel class=wide>Confirm new passphrase<input type=password id=repeat autocomplete=off></label><small class=wide>Use a unique passphrase, never your GitHub password. Credentials stay in memory until you lock or reload. Only the token goes to GitHub.</small><button class="primary wide">Open vault</button></form>')
+ const f=$('#connect')
+ f.onsubmit=e=>{e.preventDefault();const v={repo:f.elements.owner.value+'/ai200-vault',token:f.elements.token.value.trim()},pass=f.elements.pass.value;runCloud(()=>unlock(v,pass))}
+ modal.onclose=()=>{f.reset();modal.onclose=null}
+}
+function lockVault(){vault=null;data=JSON.parse(localStorage.getItem(key)||'[]');page=0;modal.close();render()}
+function commit(next){
+ if(vault)return runCloud(async()=>{await upload(vault,next);data=next;modal.close();render()})
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Storage unavailable or full. Export a backup.');return}
+ data=next;modal.close();render()
+}
 function categoryPicker(f){
  const select=f.elements.category,label=select.parentElement
  const box=document.createElement('div')
@@ -204,7 +291,7 @@ if(i>=0)$('.danger').onclick=()=>confirm('Delete this entry and its financial im
 f.onsubmit=e=>{e.preventDefault();let v=read();if(!valid(v))return alert('Check the title and required fields.');if(page>0&&page!=4)page=t;commit([v,...data.filter((_,j)=>j!=i)])}}
 function valid(r){return Object.keys(blank).every(k=>typeof r[k]=='string'||typeof r[k]=='number')&&String(r.title).trim()&&[1,2,3,5].includes(+r.type)&&cats[r.type].includes(r.category)&&labels.includes(r.label)&&statuses.includes(r.status)&&risks.includes(r.risk)&&(+r.type!=5||r.notes.trim())&&['amount','cost','capital','fee','shipping','days','hours'].every(k=>/^\d+(\.\d{1,2})?$/.test(r[k])&&+r[k]<=1e7)&&r.hours>0&&r.fee<=100&&Number.isInteger(+r.days)}
 function csvMenu(){
-show('CSV data','<p>Data stays in this browser. Export a backup before changing device or clearing storage.</p><button onclick="download()">Export CSV</button><p>Import app-format rows to append to your records. Export first for a template. Repeated imports create duplicates.</p><input type=file accept=".csv" aria-label="Import CSV"><p id=msg></p>')
+show('CSV data','<p>CSV files are unencrypted. Imports append to the active workspace.</p><button onclick="download()">Export CSV</button><p>Import app-format rows to append to your records. Export first for a template. Repeated imports create duplicates.</p><input type=file accept=".csv" aria-label="Import CSV"><p id=msg></p>')
 $('dialog input').onchange=async e=>{try{let rows=parse(await e.target.files[0].text());if(confirm('Append '+rows.length+' entries?'))commit([...rows,...data])}catch{$('#msg').textContent='Invalid or empty CSV. Check headers, categories and amounts.'}}}
 function encode(rows){return Papa.unparse({fields:Object.keys(blank),data:rows.map(r=>Object.keys(blank).map(k=>String(r[k]).replace(/^([=+@'\s-])/,"'$1")))})}
 function parse(str){let p=Papa.parse(str,{header:true,skipEmptyLines:'greedy',transform:x=>x.replace(/^'(?=[=+@'\s-])/,'')});if(p.errors.length||!p.data.length||p.meta.fields.length!=Object.keys(blank).length||!p.data.every(valid))throw Error();return p.data.map(r=>({...r,type:+r.type}))}
