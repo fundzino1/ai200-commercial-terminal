@@ -4,6 +4,35 @@
 *{box-sizing:border-box}body{margin:0;background:#090c10;color:#f4f6fa;font:14px Inter,Arial;--m:#51e6b5;--b:#252b33;--g:#99a4b3}header{background:#0e1116;border-bottom:1px solid var(--b)}section,main,nav{width:min(1190px,92%);margin:auto}section,.row,button,nav,.flex{display:flex;align-items:center;gap:10px}.row{justify-content:space-between}section{height:74px}strong{font-size:23px;letter-spacing:-1px}em{font-style:normal;color:var(--m)}.brand{border-left:1px solid #39404a;padding-left:15px;margin-left:6px;font-weight:500;color:#c6cdd7}.push{margin-left:auto}small,p,label,.muted{color:var(--g);font-size:13px}small{font-size:12px}svg{width:17px;height:17px;flex-shrink:0}button,input,select,textarea{font:inherit;color:inherit;background:#181d24;border:1px solid #303740;border-radius:8px;padding:10px 14px}button{font-size:13px;font-weight:550;cursor:pointer;justify-content:center;white-space:nowrap}button:hover{filter:brightness(1.25);color:var(--m)}.primary{background:var(--m);color:#08231c!important;border:none;padding:12px 17px}nav{overflow:auto;gap:30px;scrollbar-width:none}nav button,.link{background:none;border:none;padding:16px 0;color:var(--g);border-radius:0}nav button{border-bottom:2px solid transparent}.active,.link{color:var(--m)}.active{border-color:currentColor}h1{font-size:29px;letter-spacing:-1px;margin:0}h2{font-size:17px;letter-spacing:-.4px;margin:0}.heading{margin:32px 0 24px}.grid{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}article,dialog{background:#11151b;border:1px solid var(--b);border-radius:15px;overflow:hidden}.stat{padding:21px}.stat span,.tile{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--c,var(--m));background:color-mix(in srgb,currentColor 11%,transparent)}.stat b{display:block;font-size:30px;letter-spacing:-1px;margin-top:14px;font-weight:600}.hero{position:relative;margin:20px 0;background:linear-gradient(110deg,#101a1e,#0c191b);border-color:#203537}.hero canvas{position:absolute;right:0;width:61%;height:100%;mask-image:linear-gradient(90deg,transparent,black 30%)}.goal{position:relative;width:48%;padding:26px 30px}.goal b{font-size:33px;letter-spacing:-1px}.goal p{margin:19px 0 12px;font-size:16px}.track{height:7px;background:#293839;border-radius:8px;margin-bottom:14px}.track div{height:100%;background:var(--m);border-radius:9px;min-width:6px}.bottom{display:grid;grid-template-columns:1.75fr 1fr;gap:20px}.bar{height:63px;border-bottom:1px solid var(--b);padding:0 21px}.empty{text-align:center;padding:32px 14px}.empty .tile{width:44px;height:44px;border-radius:13px;margin-bottom:14px}.tile svg{width:22px;height:22px}.empty p{margin:7px 0}.item{padding:17px 21px;border:none;border-bottom:1px solid var(--b);border-radius:0;background:transparent;width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere}.item small{display:block;margin-top:5px}.item>div:last-child{text-align:right;flex-shrink:0}.list{margin-bottom:30px}dialog{color:inherit;width:min(540px,95%);padding:24px;overflow:auto}dialog::backdrop{background:#020508bb;backdrop-filter:blur(4px)}form{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}.wide{grid-column:1/-1}label{min-width:0}input,select,textarea{width:100%;margin-top:6px;color:white;padding:10px;font-size:16px}textarea{height:90px}output{color:var(--m);line-height:1.8}p{line-height:1.6}main{padding-bottom:38px}.dot{width:7px;height:7px;background:var(--m);border-radius:100%;box-shadow:0 0 9px #51e6b577}.danger{color:#ff8787}
 @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.bottom{grid-template-columns:1fr}.goal{width:65%}nav{gap:20px}}
 @media(max-width:620px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0}nav button{font-size:11px;padding:10px 0;gap:4px}nav svg{width:14px}.brand,.hide{display:none}section{height:59px}.heading{margin:22px 0 17px}h1{font-size:21px}.primary{padding:11px;font-size:12px}.grid{gap:10px}.stat{padding:13px}.stat b{font-size:clamp(18px,5.6vw,23px);overflow-wrap:anywhere}.stat span{width:26px;height:26px}.muted{font-size:12px}.goal{padding:18px;width:100%}.hero canvas{width:70%;height:65%;top:0;opacity:.85;mask-image:linear-gradient(90deg,transparent 34%,black 65%)}.goal b{font-size:23px}.goal p{color:#ccd5d7;text-shadow:0 1px 4px black}.goal p{font-size:13px}.bar{padding:0 14px}h2{font-size:15px}.hero{margin:14px 0}.row{gap:6px}dialog{padding:16px}.item{padding:14px}.heading small{display:none}}
+.deal{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin:0 0 28px;align-items:start}
+.deal article{padding:25px;min-width:0}
+.deal h2{margin-bottom:22px}
+.deal h2 svg,summary svg{color:var(--m)}
+.deal input,.deal select,.deal textarea{background:#0b0f14;border-color:#2c343e;height:46px;margin-top:8px}
+.deal textarea{height:78px}
+.deal input:focus,.deal select:focus{outline:1px solid var(--m)}
+.deal label{color:#bfc8d4;font-weight:500}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.unit{display:block;position:relative}
+.unit i{position:absolute;left:14px;top:21px;color:var(--g);font:16px Inter}
+.unit input{padding-left:35px;appearance:textfield}
+.unit input::-webkit-inner-spin-button{display:none}
+summary{cursor:pointer;padding:18px 0;color:#bbc5cf;font-size:13px}
+details{margin:21px 0 5px;border-block:1px solid var(--b)}
+details[open]{padding-bottom:20px}
+.deal .primary{width:100%;margin-top:20px;height:46px}
+.deal output{display:block;color:white;font-variant-numeric:tabular-nums;line-height:1.35}
+.deal .result{background:radial-gradient(ellipse at top right,#15342f,transparent 60%),#11151b}
+.ring{border-radius:50%;width:118px;aspect-ratio:1;display:grid;place-items:center;flex-shrink:0}
+.ring div{background:#112322;width:83%;aspect-ratio:1;border-radius:50%;display:grid;align-content:center;text-align:center;font-size:17px}
+.big{font-size:clamp(26px,3vw,44px);letter-spacing:-1.5px;display:block;overflow-wrap:anywhere;margin:6px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #2c383e;margin:22px 0;padding:18px 0;gap:10px}
+.metrics b{display:block;font-size:17px;margin-top:6px;overflow-wrap:anywhere}
+.keys{margin-top:15px;color:#bac4d1;font-size:13px}
+.keys i{width:9px;height:9px;border-radius:3px}
+.keys b{font-weight:500;color:white}
+@media(max-width:850px){.deal{grid-template-columns:1fr;gap:14px}.deal article{padding:17px}.inputs{gap:14px 10px}.deal label{font-size:12px}.ring{width:92px}.metrics b{font-size:14px}.metrics small{font-size:11px}.big{font-size:28px}.deal h2{margin-bottom:16px}}
+.mini{display:none}@media(max-width:850px){.mini{display:flex;background:#102823;padding:12px;margin-top:16px;border-radius:10px;font-size:13px;justify-content:space-between;gap:8px;flex-wrap:wrap}.mini b{font-size:16px}}
 </style>
 <header><section><svg style="width:33px;height:32px" viewBox="0 0 34 32" fill="#51e6b5"><path d="M0 29 14 3h7L7 29zm11 0 12-22 4 7-8 15zm12 0 6-11 5 11z"/></svg><strong>AI<em>200</em></strong><span class=brand>Commercial Terminal</span><small class="push flex"><i class=dot></i>Local storage</small><button onclick="csvMenu()"><i data-lucide=arrow-left-right></i>CSV</button></section><nav></nav></header>
 <main></main><dialog></dialog>
@@ -47,9 +76,11 @@ let c=calc(r)
 return '<button class="item row" onclick="edit('+data.indexOf(r)+')"><div>'+esc(r.title)+'<small>'+r.category+' · '+r.label+(r.type==5?'':' · '+r.status)+'</small></div><div>'+(r.type==5?icon('chevron-right'):money(c.net)+'<small>'+(rank?'Score '+c.score.toFixed(1):money(Math.round(c.hour))+'/h')+'</small>')+'</div></button>'}
 function empty(i,title,sub){return '<div class=empty><div class=tile>'+icon(i)+'</div><div>'+title+'</div><p>'+sub+'</p></div>'}
 function render(){
+modal.innerHTML=''
 $('nav').innerHTML=pages.map((s,i)=>'<button class="'+(page==i?'active':'')+'" onclick="go('+i+')">'+icon(symbols[i])+s+'</button>').join('')
 let t=totals(),wealth=20000+t[1],pct=wealth/100000,rank=data.filter(r=>r.type!=5&&statuses.indexOf(r.status)<2).sort((a,b)=>calc(b).score-calc(a).score),list=page==4?rank:data.filter(r=>r.type==page)
 main.innerHTML='<div class="row heading"><div class=flex><h1>'+(['Dashboard','Financial opportunities','Resale calculator','Business opportunities','Rankings','Research inbox'][page])+'</h1></div><button class=primary onclick="edit()">'+icon('plus')+(['Add opportunity','Add opportunity','Calculate','Add idea','Add opportunity','Add finding'][page])+'</button></div>'
+if(page==2)return resale()
 if(page){main.innerHTML+='<p>'+['','Track UK incentives and check eligibility with each provider. <a style="color:var(--m)" href="https://www.currentaccountswitch.co.uk/" target="_blank" rel="noopener">Current Account Switch Service ↗</a>','Estimate profit after purchase, selling fees and shipping.','Track expected revenue, costs and time for each idea.','Planned and pending opportunities ranked by net profit (35%), hourly profit (20%), capital (20%), risk (15%) and time to payment (10%).','Paste findings from your research tools. Check original sources before marking anything verified.'][page]+'</p><article class=list>'+(list.map(r=>item(r,page==4)).join('')||empty(symbols[page],'No entries yet','Add your first entry to get started.'))+'</article>';icons();return}
 main.innerHTML+='<div class=grid>'+['Available capital','Realised profit','Pending rewards','Expenses'].map((s,i)=>'<article class=stat style="--c:'+['#51e6b5','#80aaff','#f6bc60','#f48a95'][i]+'"><div class="flex muted"><span>'+icon(['wallet','trending-up','clock-3','receipt-text'][i])+'</span>'+s+'</div><b>'+money(t[i])+'</b></article>').join('')+'</div>'+
 '<article class=hero><canvas></canvas><div class=goal><h2 class=flex><em>'+icon('target')+'</em>Wealth target</h2><p><b style="color:white">'+money(wealth)+'</b> &nbsp; / &nbsp; £100,000</p><div class=track><div style="width:'+Math.min(100,Math.max(0,pct))+'%"></div></div><div class=row><em>'+pct.toFixed(2)+'% achieved</em><small class=flex>'+icon('calendar-days')+'31 Dec 2027</small></div></div></article>'+
@@ -70,8 +101,38 @@ k.fillStyle='#66ffcc';k.fillRect(489,16,1.8,39);k.beginPath();k.moveTo(490,16);k
 const blank={title:'',type:1,category:cats[1][0],label:'Manual',status:'Planned',amount:0,cost:0,capital:0,fee:0,shipping:0,hours:1,days:0,risk:'Medium',notes:''}
 function show(title,body){modal.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">'+icon('x')+'</button></div>'+body;icons();modal.showModal()}
 function commit(next){try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Storage unavailable or full. Export a backup.');return}data=next;modal.close();render()}
+function resale(i=-1,draft){
+modal.close();modal.innerHTML=''
+page=2
+let r=draft||data[i]||{...blank,type:2,label:'Estimated',category:cats[2][0]}
+const field=(k,name,options,unit='£')=>'<label>'+name+(options?'<select name="'+k+'">'+options.map(v=>'<option '+(r[k]==v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<span class=unit><i>'+unit+'</i><input type=number inputmode=decimal min="'+(k=='hours'?0.01:0)+'" max="'+(k=='fee'?100:10000000)+'" step="'+(k=='days'?1:.01)+'" placeholder="0.00" name="'+k+'" value="'+(Number(r[k])?esc(r[k]):'')+'"></span>')+'</label>'
+main.innerHTML='<div class="heading row"><h1>Resale calculator</h1><button onclick="resale()">'+icon('rotate-ccw')+' Reset</button></div><form class=deal><article><h2 class=flex>'+icon('package')+' Item details</h2><div class=inputs><label>Item name<input name=title placeholder="Item or lot" maxlength=160 required value="'+esc(r.title)+'"></label>'+field('category','Category',cats[2])+field('cost','Purchase price')+field('amount','Sale price')+field('fee','Selling fee',null,'%')+field('shipping','Shipping & other')+'</div><div class=mini></div><details><summary>Time, risk & notes</summary><div class=inputs>'+field('hours','Work time',null,'h')+field('days','Days to payment',null,'d')+field('capital','Extra funds tied up')+field('risk','Risk',risks)+'<label class=wide>Notes & source<textarea name=notes>'+esc(r.notes)+'</textarea></label></div></details><div class=inputs style="margin-top:18px">'+field('status','Stage',statuses)+field('label','Information status',labels)+'</div><div class=flex>'+(i>=0?'<button class=danger type=button style="margin-top:20px">Delete</button>':'')+'<button class=primary>'+icon('save')+(i>=0?'Save changes':'Save opportunity')+'</button></div></article><article class=result><h2 class=flex>'+icon('chart-pie')+' Profit breakdown</h2><output aria-live=polite></output></article></form><h2 class=listSale style="margin-bottom:15px">Saved resale opportunities</h2><article>'+(data.filter(x=>x.type==2).map(x=>item(x)).join('')||'<p style="padding:5px 20px">Saved calculations will appear here.</p>')+'</article>'
+icons()
+let f=$('.deal')
+function read(){
+let v={...r,...Object.fromEntries(new FormData(f))}
+for(let k of ['cost','amount','shipping','fee','capital','days','hours'])v[k]=v[k]||'0'
+v.title=v.title.trim()
+return v}
+function update(){
+let v=read(),o=$('output')
+$('.mini').textContent='';if(!valid({...v,title:'x'})){o.textContent='Check amounts and percentages. Work time must be positive.';return}
+let c=calc(v),price=num(v.amount),cost=num(v.cost),ship=num(v.shipping),fee=c.cost-cost-ship,profit=c.net,base=Math.max(c.cost,price,1),tint=profit<0?'#ff888e':'#51e6b5'
+let parts=[['Purchase price',cost,'#80aaff'],['Selling fee',fee,'#b29aff'],['Shipping & other',ship,'#f6bc60'],['Net profit',profit,tint]],start=0
+let stops=parts.map(([n,x,color])=>{let a=start;start+=Math.max(x,0)*100/base;return color+' '+a+'% '+start+'%'}).join(',')
+let percent=x=>x?(profit*100/x).toFixed(1)+'%':'—'
+$('.mini').innerHTML='<span>Net profit &nbsp;<b style="color:'+tint+'">'+money(profit)+'</b></span><span>'+percent(price)+' margin</span>'
+let metrics=[['Break-even',v.fee<100?money(Math.round((cost+ship)*100/(100-v.fee))):'—'],['Return on cost',percent(c.cost)],['Profit / hour',money(Math.round(c.hour))]]
+o.innerHTML='<div class=row><div style="min-width:0"><span class=muted>'+(v.status=='Realised'?'Realised':'Estimated')+' net profit</span><b class=big style="color:'+tint+'">'+money(profit)+'</b><small>Sale price &nbsp; '+money(price)+'</small></div><div class=ring style="background:conic-gradient('+stops+',#304241 '+start+'%)"><div><b style="font-size:'+(percent(price).length>7?11:16)+'px">'+percent(price)+'</b><small>Margin</small></div></div></div><div class=metrics>'+metrics.map(([n,x])=>'<div><small>'+n+'</small><b>'+x+'</b></div>').join('')+'</div>'+parts.map(([n,x,color])=>'<div class="row keys"><span class=flex><i style="background:'+color+'"></i>'+n+'</span><b>'+money(x)+'</b></div>').join('')+'<div class="row keys" style="border-top:1px solid var(--b);padding-top:17px">Total costs<b>'+money(c.cost)+'</b></div>'
+}
+f.oninput=update;update()
+if(i>=0)f.querySelector('.danger').onclick=()=>confirm('Delete this resale entry?')&&commit(data.filter((_,j)=>i!=j))
+f.onsubmit=e=>{e.preventDefault();let v=read();if(!valid(v))return alert('Check the item name and work time.');commit([v,...data.filter((_,j)=>j!=i)]);$('.listSale')?.scrollIntoView()}
+window.scrollTo(0,0)
+}
 function edit(i=-1,draft){
 let r=draft||data[i]||{...blank,type:[1,2,3,5].includes(page)?page:1,category:cats[page]?.[0]||cats[1][0],label:page==2?'Estimated':'Manual'},t=+r.type,s=t==2,n=t==5
+if(s){if(page!=2)go(2);return resale(i,r)}
 function field(k,title,options,wide=false){let v=esc(r[k]);return '<label class="'+(wide?'wide':'')+'">'+title+(options?'<select name="'+k+'">'+options.map(o=>'<option '+(r[k]==o?'selected':'')+'>'+o+'</option>').join('')+'</select>':k=='notes'?'<textarea name=notes '+(n?'required':'')+'>'+v+'</textarea>':'<input required name="'+k+'" value="'+v+'" '+(k=='title'?'maxlength=160':'type=number min="'+(k=='hours'?.01:0)+'" max="'+(k=='fee'?100:10000000)+'" step="'+(k=='days'?1:.01)+'"')+'>')+'</label>'}
 show(n?'Research finding':s?'Resale calculator':i<0?'Add opportunity':'Edit opportunity','<form>'+field('title','Title',null,true)+(n?'':field('module','Tracker',pages.slice(1,4)))+field('category',n?'Source':'Category',cats[t])+field('label','Information status',labels)+(n?'':field('status','Stage',statuses)+field('amount',s?'Sale price (£)':'Gross reward / sales (£)')+field('cost',s?'Purchase cost (£)':'Expenses (£)')+(s?field('fee','Selling fee (%)')+field('shipping','Shipping & other (£)'):'')+field('capital','Extra funds tied up (£)')+field('risk','Risk',risks)+field('hours','Work (hours)')+field('days','Days to payment')+'<output class=wide></output>')+field('notes',n?'Findings':'Notes, terms & source',null,true)+'<div class="wide row">'+(i>=0?'<button type=button class=danger>Delete</button>':'')+'<button class="primary push">Save '+(n?'finding':'opportunity')+'</button></div></form>')
 let f=$('form'),read=()=>{let v={...r,...Object.fromEntries(new FormData(f))};delete v.module;v.title=v.title.trim();return v}
@@ -82,7 +143,7 @@ f.onsubmit=e=>{e.preventDefault();let v=read();if(!valid(v))return alert('Check 
 function valid(r){return Object.keys(blank).every(k=>typeof r[k]=='string'||typeof r[k]=='number')&&String(r.title).trim()&&[1,2,3,5].includes(+r.type)&&cats[r.type].includes(r.category)&&labels.includes(r.label)&&statuses.includes(r.status)&&risks.includes(r.risk)&&(+r.type!=5||r.notes.trim())&&['amount','cost','capital','fee','shipping','days','hours'].every(k=>/^\d+(\.\d{1,2})?$/.test(r[k])&&+r[k]<=1e7)&&r.hours>0&&r.fee<=100&&Number.isInteger(+r.days)}
 function csvMenu(){
 show('CSV data','<p>Data stays in this browser. Export a backup before changing device or clearing storage.</p><button onclick="download()">Export CSV</button><p>Import app-format rows to append to your records. Export first for a template. Repeated imports create duplicates.</p><input type=file accept=".csv" aria-label="Import CSV"><p id=msg></p>')
-$('input').onchange=async e=>{try{let rows=parse(await e.target.files[0].text());if(confirm('Append '+rows.length+' entries?'))commit([...rows,...data])}catch{$('#msg').textContent='Invalid or empty CSV. Check headers, categories and amounts.'}}}
+$('dialog input').onchange=async e=>{try{let rows=parse(await e.target.files[0].text());if(confirm('Append '+rows.length+' entries?'))commit([...rows,...data])}catch{$('#msg').textContent='Invalid or empty CSV. Check headers, categories and amounts.'}}}
 function encode(rows){return Papa.unparse({fields:Object.keys(blank),data:rows.map(r=>Object.keys(blank).map(k=>String(r[k]).replace(/^([=+@'\s-])/,"'$1")))})}
 function parse(str){let p=Papa.parse(str,{header:true,skipEmptyLines:'greedy',transform:x=>x.replace(/^'(?=[=+@'\s-])/,'')});if(p.errors.length||!p.data.length||p.meta.fields.length!=Object.keys(blank).length||!p.data.every(valid))throw Error();return p.data.map(r=>({...r,type:+r.type}))}
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([encode(data)],{type:'text/csv'}));a.download='AI200.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
