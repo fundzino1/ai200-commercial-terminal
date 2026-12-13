@@ -33,6 +33,21 @@ details[open]{padding-bottom:20px}
 .keys b{font-weight:500;color:white}
 @media(max-width:850px){.deal{grid-template-columns:1fr;gap:14px}.deal article{padding:17px}.inputs{gap:14px 10px}.deal label{font-size:12px}.ring{width:92px}.metrics b{font-size:14px}.metrics small{font-size:11px}.big{font-size:28px}.deal h2{margin-bottom:16px}}
 .mini{display:none}@media(max-width:850px){.mini{display:flex;background:#102823;padding:12px;margin-top:16px;border-radius:10px;font-size:13px;justify-content:space-between;gap:8px;flex-wrap:wrap}.mini b{font-size:16px}}
+select{color-scheme:dark}
+.deal article:first-child{overflow:visible}
+.categoryBox{position:relative;min-width:0;color:#bfc8d4;font-weight:500;font-size:13px}
+.categoryButton{width:100%;margin-top:8px;min-height:46px;background:#0b0f14;border-color:#2c343e;color:white;justify-content:space-between;font-size:16px;font-weight:450;white-space:normal;text-align:left;padding:8px 10px;gap:4px}
+.categoryButton svg{color:var(--g)}
+.categoryButton[aria-expanded=true],.categoryButton:focus-visible{outline:1px solid var(--m)}
+.categoryButton[aria-expanded=true] svg{color:var(--m);transform:rotate(180deg)}
+#choices{position:absolute;z-index:10;right:0;top:calc(100% + 6px);width:max(100%,min(252px,80vw));border-radius:12px;padding:5px;border:1px solid #35414a;background:#161c23;box-shadow:0 15px 36px #0009;color:#e2e8ef;font-size:14px}
+#choices.above{top:auto;bottom:52px}
+#choices [role=option]{display:flex;align-items:center;gap:10px;padding:0 10px;min-height:46px;border-radius:7px;cursor:pointer}
+#choices svg:last-child{margin-left:auto;visibility:hidden}
+#choices [aria-selected=true]{color:var(--m);background:#18352f}
+#choices [aria-selected=true] svg:last-child{visibility:visible}
+#choices [role=option]:hover,#choices [role=option]:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #51e6b56b;background-color:#1e3736}
+@media(max-width:850px){.categoryBox{font-size:12px}.categoryButton{font-size:14px;padding:6px 8px;overflow-wrap:anywhere}}
 </style>
 <header><section><svg style="width:33px;height:32px" viewBox="0 0 34 32" fill="#51e6b5"><path d="M0 29 14 3h7L7 29zm11 0 12-22 4 7-8 15zm12 0 6-11 5 11z"/></svg><strong>AI<em>200</em></strong><span class=brand>Commercial Terminal</span><small class="push flex"><i class=dot></i>Local storage</small><button onclick="csvMenu()"><i data-lucide=arrow-left-right></i>CSV</button></section><nav></nav></header>
 <main></main><dialog></dialog>
@@ -76,6 +91,7 @@ let c=calc(r)
 return '<button class="item row" onclick="edit('+data.indexOf(r)+')"><div>'+esc(r.title)+'<small>'+r.category+' · '+r.label+(r.type==5?'':' · '+r.status)+'</small></div><div>'+(r.type==5?icon('chevron-right'):money(c.net)+'<small>'+(rank?'Score '+c.score.toFixed(1):money(Math.round(c.hour))+'/h')+'</small>')+'</div></button>'}
 function empty(i,title,sub){return '<div class=empty><div class=tile>'+icon(i)+'</div><div>'+title+'</div><p>'+sub+'</p></div>'}
 function render(){
+document.onpointerdown=null
 modal.innerHTML=''
 $('nav').innerHTML=pages.map((s,i)=>'<button class="'+(page==i?'active':'')+'" onclick="go('+i+')">'+icon(symbols[i])+s+'</button>').join('')
 let t=totals(),wealth=20000+t[1],pct=wealth/100000,rank=data.filter(r=>r.type!=5&&statuses.indexOf(r.status)<2).sort((a,b)=>calc(b).score-calc(a).score),list=page==4?rank:data.filter(r=>r.type==page)
@@ -101,6 +117,52 @@ k.fillStyle='#66ffcc';k.fillRect(489,16,1.8,39);k.beginPath();k.moveTo(490,16);k
 const blank={title:'',type:1,category:cats[1][0],label:'Manual',status:'Planned',amount:0,cost:0,capital:0,fee:0,shipping:0,hours:1,days:0,risk:'Medium',notes:''}
 function show(title,body){modal.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">'+icon('x')+'</button></div>'+body;icons();modal.showModal()}
 function commit(next){try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Storage unavailable or full. Export a backup.');return}data=next;modal.close();render()}
+function categoryPicker(f){
+ const select=f.elements.category,label=select.parentElement
+ const box=document.createElement('div')
+ box.className='categoryBox'
+ label.replaceWith(box)
+ select.hidden=true
+ box.append(select)
+ box.insertAdjacentHTML('beforeend','<span id="categoryLabel">Category</span><button type="button" class="categoryButton" aria-labelledby="categoryLabel categoryName" aria-haspopup="listbox" aria-expanded="false" aria-controls="choices"><span id="categoryName"></span>'+icon('chevron-down')+'</button><div id="choices" role="listbox" aria-labelledby="categoryLabel" hidden></div>')
+ const trigger=box.querySelector('button'),list=box.querySelector('#choices'),name=box.querySelector('#categoryName')
+ name.textContent=select.value
+ const rows=Array.from(select.options,(option,i)=>{
+  const row=document.createElement('div')
+  row.role='option';row.tabIndex=-1
+  row.setAttribute('aria-selected',option.selected)
+  row.innerHTML=icon(['monitor','cpu','shirt','boxes'][i])+esc(option.text)+icon('check')
+  row.onclick=()=>{
+   select.selectedIndex=i;name.textContent=option.text
+   rows.forEach((el,j)=>el.setAttribute('aria-selected',j===i))
+   select.dispatchEvent(new Event('input',{bubbles:true}))
+   close(true)
+  }
+  list.append(row);return row
+ })
+ function close(restore){list.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus()}
+ function open(){
+  list.hidden=false;trigger.setAttribute('aria-expanded','true')
+  const rect=trigger.getBoundingClientRect()
+  list.classList.toggle('above',innerHeight-rect.bottom<215&&rect.top>215)
+  rows[select.selectedIndex].focus({preventScroll:true})
+ }
+ trigger.onclick=()=>list.hidden?open():close(true)
+ box.onkeydown=e=>{
+  let i=rows.indexOf(document.activeElement)
+  if(e.key==='Tab'){close(false);return}
+  if(['ArrowDown','ArrowUp','Home','End','Escape','Enter',' '].includes(e.key)){
+   e.preventDefault()
+   if(e.key==='Escape')return close(true)
+   if(list.hidden)return open()
+   if(e.key==='Enter'||e.key===' ')return i<0?close(true):rows[i].click()
+   rows[e.key==='Home'?0:e.key==='End'?rows.length-1:(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus()
+  }
+ }
+ box.onfocusout=e=>{if(e.relatedTarget&&!box.contains(e.relatedTarget))close(false)}
+ document.onpointerdown=e=>{if(!box.contains(e.target))close(false)}
+ lucide.createIcons()
+}
 function resale(i=-1,draft){
 modal.close();modal.innerHTML=''
 page=2
@@ -108,7 +170,7 @@ let r=draft||data[i]||{...blank,type:2,label:'Estimated',category:cats[2][0]}
 const field=(k,name,options,unit='£')=>'<label>'+name+(options?'<select name="'+k+'">'+options.map(v=>'<option '+(r[k]==v?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<span class=unit><i>'+unit+'</i><input type=number inputmode=decimal min="'+(k=='hours'?0.01:0)+'" max="'+(k=='fee'?100:10000000)+'" step="'+(k=='days'?1:.01)+'" placeholder="0.00" name="'+k+'" value="'+(Number(r[k])?esc(r[k]):'')+'"></span>')+'</label>'
 main.innerHTML='<div class="heading row"><h1>Resale calculator</h1><button onclick="resale()">'+icon('rotate-ccw')+' Reset</button></div><form class=deal><article><h2 class=flex>'+icon('package')+' Item details</h2><div class=inputs><label>Item name<input name=title placeholder="Item or lot" maxlength=160 required value="'+esc(r.title)+'"></label>'+field('category','Category',cats[2])+field('cost','Purchase price')+field('amount','Sale price')+field('fee','Selling fee',null,'%')+field('shipping','Shipping & other')+'</div><div class=mini></div><details><summary>Time, risk & notes</summary><div class=inputs>'+field('hours','Work time',null,'h')+field('days','Days to payment',null,'d')+field('capital','Extra funds tied up')+field('risk','Risk',risks)+'<label class=wide>Notes & source<textarea name=notes>'+esc(r.notes)+'</textarea></label></div></details><div class=inputs style="margin-top:18px">'+field('status','Stage',statuses)+field('label','Information status',labels)+'</div><div class=flex>'+(i>=0?'<button class=danger type=button style="margin-top:20px">Delete</button>':'')+'<button class=primary>'+icon('save')+(i>=0?'Save changes':'Save opportunity')+'</button></div></article><article class=result><h2 class=flex>'+icon('chart-pie')+' Profit breakdown</h2><output aria-live=polite></output></article></form><h2 class=listSale style="margin-bottom:15px">Saved resale opportunities</h2><article>'+(data.filter(x=>x.type==2).map(x=>item(x)).join('')||'<p style="padding:5px 20px">Saved calculations will appear here.</p>')+'</article>'
 icons()
-let f=$('.deal')
+let f=$('.deal');categoryPicker(f)
 function read(){
 let v={...r,...Object.fromEntries(new FormData(f))}
 for(let k of ['cost','amount','shipping','fee','capital','days','hours'])v[k]=v[k]||'0'
